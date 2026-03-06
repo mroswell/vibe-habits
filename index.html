@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Habits — Botanical Garden</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --fern:        #4a7c59;
+    --fern-dark:   #2d5240;
+    --fern-deeper: #1a3328;
+    --marigold:    #f9a620;
+    --marigold-lt: #fdc85a;
+    --terra:       #b7472a;
+    --terra-lt:    #e0785e;
+    --cream:       #f5f3ed;
+    --cream-dim:   #e8e4d8;
+    --radius:      16px;
+    --shadow:      0 6px 28px rgba(26,51,40,0.22);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background:
+      radial-gradient(ellipse 80% 60% at 0% 0%, rgba(249,166,32,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 100% 100%, rgba(183,71,42,0.08) 0%, transparent 60%),
+      linear-gradient(160deg, #1a3328 0%, #2d5240 40%, #3a6b4e 70%, #2d5240 100%);
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+    color: var(--cream);
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+
+  /* HEADER */
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 36px; flex-wrap: wrap; gap: 12px;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    color: var(--marigold);
+    letter-spacing: -0.5px; line-height: 1.1;
+  }
+  .header-left .subtitle {
+    color: var(--cream-dim); font-size: 0.95rem; font-weight: 300;
+    margin-top: 4px; letter-spacing: 0.5px;
+  }
+  .date-badge {
+    background: rgba(249,166,32,0.18);
+    border: 1.5px solid rgba(249,166,32,0.4);
+    color: var(--marigold);
+    font-weight: 600; font-size: 0.85rem;
+    padding: 8px 18px; border-radius: 40px;
+    letter-spacing: 0.8px; text-transform: uppercase;
+  }
+
+  /* STREAKS */
+  .streaks {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    margin-bottom: 28px;
+  }
+  .streak-card {
+    background: rgba(245,243,237,0.08);
+    border: 1px solid rgba(245,243,237,0.14);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .streak-card:hover { transform: translateY(-2px); background: rgba(245,243,237,0.13); }
+  .streak-icon { font-size: 1.9rem; line-height: 1; }
+  .streak-info .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--cream-dim); font-weight: 600; }
+  .streak-info .count { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--marigold); line-height: 1.1; }
+  .streak-info .caption { font-size: 0.78rem; color: var(--cream-dim); margin-top: 1px; }
+
+  /* MAIN GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .panel {
+    background: rgba(26,51,40,0.65);
+    border: 1px solid rgba(245,243,237,0.13);
+    border-radius: var(--radius);
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+  }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; color: var(--marigold);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-badge {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; padding: 3px 10px; border-radius: 20px;
+  }
+  .badge-green  { background: rgba(74,124,89,0.4);   color: #a8d8b5; border: 1px solid rgba(74,124,89,0.5); }
+  .badge-orange { background: rgba(249,166,32,0.2);  color: var(--marigold); border: 1px solid rgba(249,166,32,0.35); }
+
+  /* HABITS */
+  .habits-list { display: flex; flex-direction: column; gap: 10px; }
+  .habit-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 11px 14px;
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .habit-item:hover { background: rgba(255,255,255,0.09); }
+  .habit-item.done { background: rgba(74,124,89,0.25); border-color: rgba(74,124,89,0.4); }
+  .habit-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid rgba(249,166,32,0.5);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.18s;
+    font-size: 0.75rem; color: transparent;
+  }
+  .habit-item.done .habit-check { background: var(--fern); border-color: var(--fern); color: var(--cream); }
+  .habit-text { flex: 1; font-size: 0.93rem; }
+  .habit-item.done .habit-text { text-decoration: line-through; color: var(--cream-dim); }
+  .habit-cat {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 2px 8px; border-radius: 12px; font-weight: 700;
+  }
+  .cat-time   { background: rgba(74,124,89,0.3);   color: #a8d8b5; }
+  .cat-money  { background: rgba(249,166,32,0.2);  color: var(--marigold); }
+  .cat-chore  { background: rgba(183,71,42,0.25);  color: #e8956f; }
+  .cat-errand { background: rgba(200,180,140,0.2); color: #d9c89a; }
+
+  /* SPENDING */
+  .spending-form { display: flex; gap: 8px; margin-bottom: 14px; }
+  .spending-form input {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(245,243,237,0.18);
+    border-radius: 9px; padding: 9px 13px; color: var(--cream);
+    font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem;
+    outline: none; transition: border 0.15s;
+  }
+  .spending-form input:focus { border-color: rgba(249,166,32,0.55); }
+  .spending-form input::placeholder { color: rgba(245,243,237,0.4); }
+  .spending-form input.desc { flex: 1; }
+  .spending-form input.amt  { width: 90px; }
+  .btn-add {
+    background: var(--marigold); color: var(--fern-deeper);
+    border: none; border-radius: 9px; padding: 9px 16px;
+    font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-add:hover { background: var(--marigold-lt); transform: scale(1.03); }
+  .spending-list { display: flex; flex-direction: column; gap: 7px; max-height: 180px; overflow-y: auto; }
+  .spending-item {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.88rem; padding: 8px 12px;
+    background: rgba(255,255,255,0.05); border-radius: 8px;
+  }
+  .spending-amt { color: var(--marigold); font-weight: 700; font-size: 0.95rem; }
+  .spending-del { color: var(--cream-dim); cursor: pointer; font-size: 1rem; opacity: 0.45; transition: opacity 0.15s; margin-left: 10px; }
+  .spending-del:hover { opacity: 1; color: var(--terra-lt); }
+  .spending-total {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(245,243,237,0.12);
+    display: flex; justify-content: space-between; font-size: 0.9rem;
+  }
+  .spending-total .total-num { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--marigold); }
+
+  /* CHORES */
+  .chores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chore-item {
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px 13px;
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .chore-item:hover { background: rgba(255,255,255,0.09); }
+  .chore-item.done-chore { background: rgba(74,124,89,0.22); border-color: rgba(74,124,89,0.35); }
+  .chore-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(249,166,32,0.45);
+    flex-shrink: 0; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; color: transparent;
+  }
+  .chore-item.done-chore .chore-dot { background: var(--fern); border-color: var(--fern); color: var(--cream); }
+  .chore-label { flex: 1; font-size: 0.88rem; }
+  .chore-item.done-chore .chore-label { text-decoration: line-through; color: var(--cream-dim); }
+  .chore-freq { font-size: 0.67rem; color: var(--cream-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ERRANDS */
+  .errands-input-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .errands-input-row input {
+    flex: 1; background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(245,243,237,0.18); border-radius: 9px;
+    padding: 9px 13px; color: var(--cream);
+    font-family: 'Source Sans 3', sans-serif; font-size: 0.88rem;
+    outline: none; transition: border 0.15s;
+  }
+  .errands-input-row input:focus { border-color: rgba(249,166,32,0.55); }
+  .errands-input-row input::placeholder { color: rgba(245,243,237,0.4); }
+  .errands-list { display: flex; flex-direction: column; gap: 8px; }
+  .errand-item {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 10px 13px;
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .errand-item:hover { background: rgba(255,255,255,0.09); }
+  .errand-item.done-errand { background: rgba(74,124,89,0.2); border-color: rgba(74,124,89,0.32); }
+  .errand-check {
+    width: 20px; height: 20px; border-radius: 4px;
+    border: 2px solid rgba(249,166,32,0.45); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; color: transparent; transition: all 0.18s;
+  }
+  .errand-item.done-errand .errand-check { background: var(--fern); border-color: var(--fern); color: var(--cream); }
+  .errand-text { flex: 1; font-size: 0.9rem; }
+  .errand-item.done-errand .errand-text { text-decoration: line-through; color: var(--cream-dim); }
+  .errand-del { color: var(--cream-dim); cursor: pointer; font-size: 0.95rem; opacity: 0.4; transition: opacity 0.15s; }
+  .errand-del:hover { opacity: 1; color: var(--terra-lt); }
+
+  /* TIME BLOCKS */
+  .time-col { grid-column: 1 / -1; }
+  .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .time-block {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 13px 14px;
+    transition: all 0.18s; position: relative;
+  }
+  .time-block.active { background: rgba(249,166,32,0.13); border-color: rgba(249,166,32,0.38); }
+  .time-block .time-label {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--marigold); font-weight: 700; margin-bottom: 7px;
+  }
+  .time-block textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--cream); font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.83rem; resize: none; line-height: 1.45; min-height: 46px;
+  }
+  .time-block textarea::placeholder { color: rgba(245,243,237,0.28); font-style: italic; }
+
+  /* PROGRESS */
+  .progress-row {
+    margin-top: 28px;
+    background: rgba(26,51,40,0.6);
+    border: 1px solid rgba(245,243,237,0.12);
+    border-radius: var(--radius); padding: 20px 26px;
+    display: flex; align-items: center; gap: 20px;
+    backdrop-filter: blur(6px); flex-wrap: wrap;
+  }
+  .progress-label { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--marigold); white-space: nowrap; }
+  .progress-bar-wrap { flex: 1; min-width: 120px; background: rgba(255,255,255,0.1); border-radius: 20px; height: 10px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--fern), var(--marigold)); border-radius: 20px; transition: width 0.4s ease; }
+  .progress-pct { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--marigold); white-space: nowrap; }
+  .progress-caption { font-size: 0.82rem; color: var(--cream-dim); white-space: nowrap; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(249,166,32,0.3); border-radius: 10px; }
+
+  /* EMPTY STATE */
+  .empty { color: rgba(245,243,237,0.35); font-size: 0.85rem; font-style: italic; padding: 6px 0; }
+
+  @media (max-width: 800px) {
+    .streaks { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .time-col { grid-column: 1; }
+    .time-grid { grid-template-columns: repeat(2, 1fr); }
+    .chores-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <h1>Daily Habits</h1>
+      <div class="subtitle">Track your time &nbsp;·&nbsp; money &nbsp;·&nbsp; chores &nbsp;·&nbsp; errands</div>
+    </div>
+    <div class="date-badge" id="dateBadge"></div>
+  </header>
+
+  <!-- STREAKS -->
+  <div class="streaks">
+    <div class="streak-card">
+      <div class="streak-icon">⏱️</div>
+      <div class="streak-info">
+        <div class="label">Time</div>
+        <div class="count" id="streakTime">—</div>
+        <div class="caption">habits done</div>
+      </div>
+    </div>
+    <div class="streak-card">
+      <div class="streak-icon">💰</div>
+      <div class="streak-info">
+        <div class="label">Money</div>
+        <div class="count" id="streakMoney">$0</div>
+        <div class="caption">logged today</div>
+      </div>
+    </div>
+    <div class="streak-card">
+      <div class="streak-icon">🧹</div>
+      <div class="streak-info">
+        <div class="label">Chores</div>
+        <div class="count" id="streakChores">0</div>
+        <div class="caption">completed</div>
+      </div>
+    </div>
+    <div class="streak-card">
+      <div class="streak-icon">🛒</div>
+      <div class="streak-info">
+        <div class="label">Errands</div>
+        <div class="count" id="streakErrands">0</div>
+        <div class="caption">checked off</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- HABITS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🌿 Today's Habits</div>
+        <div class="panel-badge badge-green" id="habitsDoneLabel">0 / 0</div>
+      </div>
+      <div class="habits-list" id="habitsList"></div>
+    </div>
+
+    <!-- SPENDING -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🌼 Spending Log</div>
+        <div class="panel-badge badge-orange" id="spendingBadge">$0.00 today</div>
+      </div>
+      <div class="spending-form">
+        <input class="desc" id="spendDesc" placeholder="What did you spend on?" />
+        <input class="amt"  id="spendAmt"  placeholder="$0.00" type="number" min="0" step="0.01"/>
+        <button class="btn-add" onclick="addSpend()">+ Add</button>
+      </div>
+      <div class="spending-list" id="spendingList"></div>
+      <div class="spending-total">
+        <span style="color:var(--cream-dim)">Today's Total</span>
+        <span class="total-num" id="spendTotal">$0.00</span>
+      </div>
+    </div>
+
+    <!-- CHORES -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🪴 Chore Rotation</div>
+        <div class="panel-badge badge-green" id="choresBadge">0 done</div>
+      </div>
+      <div class="chores-grid" id="choresList"></div>
+    </div>
+
+    <!-- ERRANDS -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🌻 Errands</div>
+        <div class="panel-badge badge-orange" id="errandsBadge">0 left</div>
+      </div>
+      <div class="errands-input-row">
+        <input id="errandInput" placeholder="Add an errand…" onkeydown="if(event.key==='Enter') addErrand()"/>
+        <button class="btn-add" onclick="addErrand()">+ Add</button>
+      </div>
+      <div class="errands-list" id="errandsList">
+        <div class="empty">No errands yet — add one above.</div>
+      </div>
+    </div>
+
+    <!-- TIME BLOCKS -->
+    <div class="panel time-col">
+      <div class="panel-header">
+        <div class="panel-title">🕐 Time Blocks</div>
+        <div class="panel-badge badge-green">Click any block to plan it</div>
+      </div>
+      <div class="time-grid" id="timeGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-row">
+    <div class="progress-label">Day Progress</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-pct" id="progressPct">0%</div>
+    <div class="progress-caption" id="progressCaption">0 of 0 tasks complete</div>
+  </div>
+
+</div>
+
+<script>
+/* ── DATA ─────────────────────────────────── */
+const HABITS = [
+  { id:'h1', text:'Review tomorrow\'s schedule tonight',    cat:'time',   label:'Time'    },
+  { id:'h2', text:'Plan today\'s top 3 priorities',         cat:'time',   label:'Time'    },
+  { id:'h3', text:'No screens 30 min before sleep',         cat:'time',   label:'Time'    },
+  { id:'h4', text:'Check in: did I stick to the budget?',   cat:'money',  label:'Money'   },
+  { id:'h5', text:'Log all spending before bed',             cat:'money',  label:'Money'   },
+  { id:'h6', text:'15-min tidy before leaving the house',   cat:'chore',  label:'Chores'  },
+  { id:'h7', text:'Take out trash on collection days',       cat:'chore',  label:'Chores'  },
+  { id:'h8', text:'Batch errands into one trip',             cat:'errand', label:'Errands' },
+];
+
+const CHORES = [
+  { id:'c1', text:'Dishes',          freq:'Daily'   },
+  { id:'c2', text:'Wipe counters',   freq:'Daily'   },
+  { id:'c3', text:'Laundry',         freq:'2×/week' },
+  { id:'c4', text:'Vacuum',          freq:'Weekly'  },
+  { id:'c5', text:'Bathrooms',       freq:'Weekly'  },
+  { id:'c6', text:'Mop floors',      freq:'Weekly'  },
+  { id:'c7', text:'Groceries',       freq:'Weekly'  },
+  { id:'c8', text:'Take out bins',   freq:'Weekly'  },
+];
+
+const SLOTS = [
+  '6–8 AM','8–10 AM','10 AM–12 PM','12–2 PM',
+  '2–4 PM','4–6 PM','6–8 PM','8–10 PM',
+];
+
+/* ── STATE ───────────────────────────────── */
+let habitsDone  = new Set();
+let choresDone  = new Set();
+let errandsDone = new Set();
+let errands     = [];
+let spending    = [];
+let timeNotes   = {};
+let nextEid     = 0;
+
+/* ── INIT ────────────────────────────────── */
+(function init() {
+  const d = new Date();
+  document.getElementById('dateBadge').textContent =
+    d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  renderHabits();
+  renderChores();
+  renderErrands();
+  renderSpending();
+  renderTimeBlocks();
+  updateProgress();
+  updateKPIs();
+  document.getElementById('spendDesc')
+    .addEventListener('keydown', e => { if(e.key==='Enter') addSpend(); });
+})();
+
+/* ── HABITS ──────────────────────────────── */
+function renderHabits() {
+  document.getElementById('habitsList').innerHTML =
+    HABITS.map(h => `
+      <div class="habit-item ${habitsDone.has(h.id)?'done':''}" onclick="toggleHabit('${h.id}')">
+        <div class="habit-check">${habitsDone.has(h.id)?'✓':''}</div>
+        <div class="habit-text">${h.text}</div>
+        <span class="habit-cat cat-${h.cat}">${h.label}</span>
+      </div>`).join('');
+  document.getElementById('habitsDoneLabel').textContent =
+    `${habitsDone.size} / ${HABITS.length}`;
+  updateProgress(); updateKPIs();
+}
+function toggleHabit(id) {
+  habitsDone.has(id) ? habitsDone.delete(id) : habitsDone.add(id);
+  renderHabits();
+}
+
+/* ── CHORES ──────────────────────────────── */
+function renderChores() {
+  document.getElementById('choresList').innerHTML =
+    CHORES.map(c => `
+      <div class="chore-item ${choresDone.has(c.id)?'done-chore':''}" onclick="toggleChore('${c.id}')">
+        <div class="chore-dot">${choresDone.has(c.id)?'✓':''}</div>
+        <span class="chore-label">${c.text}</span>
+        <span class="chore-freq">${c.freq}</span>
+      </div>`).join('');
+  document.getElementById('choresBadge').textContent = `${choresDone.size} done`;
+  updateProgress(); updateKPIs();
+}
+function toggleChore(id) {
+  choresDone.has(id) ? choresDone.delete(id) : choresDone.add(id);
+  renderChores();
+}
+
+/* ── ERRANDS ─────────────────────────────── */
+function renderErrands() {
+  const el = document.getElementById('errandsList');
+  if (!errands.length) {
+    el.innerHTML = '<div class="empty">No errands yet — add one above.</div>';
+  } else {
+    el.innerHTML = errands.map(e => `
+      <div class="errand-item ${errandsDone.has(e.id)?'done-errand':''}" onclick="toggleErrand('${e.id}')">
+        <div class="errand-check">${errandsDone.has(e.id)?'✓':''}</div>
+        <div class="errand-text">${e.text}</div>
+        <span class="errand-del" onclick="event.stopPropagation();deleteErrand('${e.id}')">✕</span>
+      </div>`).join('');
+  }
+  const left = errands.filter(e => !errandsDone.has(e.id)).length;
+  document.getElementById('errandsBadge').textContent = `${left} left`;
+  updateProgress(); updateKPIs();
+}
+function addErrand() {
+  const inp = document.getElementById('errandInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  errands.push({ id:'e'+(nextEid++), text });
+  inp.value = '';
+  renderErrands();
+}
+function toggleErrand(id) {
+  errandsDone.has(id) ? errandsDone.delete(id) : errandsDone.add(id);
+  renderErrands();
+}
+function deleteErrand(id) {
+  errands = errands.filter(e => e.id !== id);
+  errandsDone.delete(id);
+  renderErrands();
+}
+
+/* ── SPENDING ────────────────────────────── */
+function renderSpending() {
+  const el = document.getElementById('spendingList');
+  el.innerHTML = spending.length
+    ? spending.map((s,i) => `
+        <div class="spending-item">
+          <span>${s.desc}</span>
+          <span class="spending-amt">$${parseFloat(s.amt).toFixed(2)}</span>
+          <span class="spending-del" onclick="deleteSpend(${i})">✕</span>
+        </div>`).join('')
+    : '<div class="empty">No spending logged yet.</div>';
+  const total = spending.reduce((a,s) => a + parseFloat(s.amt), 0);
+  document.getElementById('spendTotal').textContent = '$'+total.toFixed(2);
+  document.getElementById('spendingBadge').textContent = '$'+total.toFixed(2)+' today';
+  updateKPIs();
+}
+function addSpend() {
+  const desc = document.getElementById('spendDesc').value.trim();
+  const amt  = parseFloat(document.getElementById('spendAmt').value);
+  if (!desc || isNaN(amt) || amt <= 0) return;
+  spending.push({ desc, amt });
+  document.getElementById('spendDesc').value = '';
+  document.getElementById('spendAmt').value  = '';
+  renderSpending();
+}
+function deleteSpend(i) {
+  spending.splice(i, 1);
+  renderSpending();
+}
+
+/* ── TIME BLOCKS ─────────────────────────── */
+function renderTimeBlocks() {
+  document.getElementById('timeGrid').innerHTML =
+    SLOTS.map((slot,i) => `
+      <div class="time-block ${timeNotes[i]?'active':''}" id="tb${i}">
+        <div class="time-label">${slot}</div>
+        <textarea placeholder="What's planned…"
+          oninput="saveNote(${i},this.value)">${timeNotes[i]||''}</textarea>
+      </div>`).join('');
+}
+function saveNote(i, val) {
+  timeNotes[i] = val.trim();
+  document.getElementById('tb'+i).classList.toggle('active', !!val.trim());
+}
+
+/* ── PROGRESS ────────────────────────────── */
+function updateProgress() {
+  const total = HABITS.length + CHORES.length + errands.length;
+  const done  = habitsDone.size + choresDone.size + errandsDone.size;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressPct').textContent  = pct+'%';
+  document.getElementById('progressCaption').textContent =
+    `${done} of ${total} tasks complete`;
+}
+
+/* ── KPI CARDS ───────────────────────────── */
+function updateKPIs() {
+  const timeH   = HABITS.filter(h=>h.cat==='time');
+  const timeDone = timeH.filter(h=>habitsDone.has(h.id)).length;
+  document.getElementById('streakTime').textContent =
+    timeDone === timeH.length && timeH.length > 0
+      ? '🔥 All' : `${timeDone}/${timeH.length}`;
+  const total = spending.reduce((a,s) => a+parseFloat(s.amt), 0);
+  document.getElementById('streakMoney').textContent =
+    '$'+total.toFixed(0);
+  document.getElementById('streakChores').textContent  = choresDone.size;
+  document.getElementById('streakErrands').textContent = errandsDone.size;
+}
+</script>
+</body>
+</html>
